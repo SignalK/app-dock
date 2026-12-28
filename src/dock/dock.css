@@ -272,6 +272,20 @@ body {
   flex-direction: column;
 }
 
+/* fitDock() reads lengths at sizes the icons must not animate to */
+#dock-inner.measuring .dock-icon {
+  transition: none;
+}
+
+/* Too many icons for the screen even at the smallest size: swipe along the dock */
+#dock-inner.scrolls {
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
+
 /* ─── Individual dock item ──────────────────────────────────────────────────── */
 .dock-item {
   position: relative;
