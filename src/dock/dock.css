@@ -508,6 +508,11 @@ body {
   animation: spin 0.75s linear infinite;
 }
 
+/* opacity 0 still paints the spinner every frame behind the open app */
+#loading-overlay:not(.visible) .spinner {
+  animation: none;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
