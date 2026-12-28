@@ -55,9 +55,11 @@ configs (`npm run typecheck:config`, the first step of `npm run build`).
   `performance.timeOrigin + e.timeStamp` or a forwarded message's `t` (trusted only when it is a number no later than
   the message's arrival), and both coalescing windows compare event times too. A page busy rendering can have two
   taps handled back to back; timing them by handling splits the double-tap or drops the second tap as a duplicate.
-- **One iframe sandbox string.** `switchToApp()` and the tour's Plugin Config link in `dock.ts` both set
-  `FRAME_SANDBOX`. `allow-top-navigation-by-user-activation` is what lets a dock opened inside a dock break out to the
-  top window (the guard at the top of `dock.ts`).
+- **Two iframe sandbox strings.** `switchToApp()` sets `FRAME_SANDBOX` on every app frame. The admin UI's frames (an
+  app `opensFresh()` matches, and the tour's Plugin Config link) get `ADMIN_FRAME_SANDBOX`, the same string plus
+  `allow-modals`, since the admin UI confirms a restart with `confirm()`; no other app gets modal dialogs.
+  `allow-top-navigation-by-user-activation` is what lets a dock opened inside a dock break out to the top window (the
+  guard at the top of `dock.ts`).
 - **The admin UI opens fresh.** `opensFresh()` in `dock.ts` matches an app on the dock's origin whose path is under
   `/admin`. `switchToApp()` drops its frame and loads a new one each time its tile is tapped, in both iframe modes, so
   the More tile never resumes a webapp or page opened inside it. Every other app follows `iframeMode`.
