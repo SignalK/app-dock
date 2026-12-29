@@ -758,6 +758,9 @@ function isFiniteNumber(v: unknown): v is number {
   // break out to the top window (the guard at the top of this file).
   const FRAME_SANDBOX =
     'allow-same-origin allow-scripts allow-forms allow-popups allow-pointer-lock allow-top-navigation-by-user-activation'
+  // The admin UI asks with confirm() before a restart, which a sandbox
+  // without allow-modals silently skips. Other apps keep no modal dialogs.
+  const ADMIN_FRAME_SANDBOX = `${FRAME_SANDBOX} allow-modals`
 
   // The server's admin UI leads anywhere: into a webapp, a plugin's page or
   // another of its own screens. Its tile opens it fresh every time, at the
@@ -907,7 +910,7 @@ function isFiniteNumber(v: unknown): v is number {
 
       const $frame = document.createElement('iframe')
       $frame.allow = 'fullscreen; geolocation'
-      $frame.setAttribute('sandbox', FRAME_SANDBOX)
+      $frame.setAttribute('sandbox', fresh ? ADMIN_FRAME_SANDBOX : FRAME_SANDBOX)
       $frame.style.touchAction = 'auto'
 
       $frame.addEventListener('load', hideLoading, { once: true })
@@ -1337,7 +1340,7 @@ function isFiniteNumber(v: unknown): v is number {
         hideIdleHint()
         const $frame = document.createElement('iframe')
         $frame.allow = 'fullscreen; geolocation'
-        $frame.setAttribute('sandbox', FRAME_SANDBOX)
+        $frame.setAttribute('sandbox', ADMIN_FRAME_SANDBOX)
         $frame.style.touchAction = 'auto'
         $frame.classList.add('active')
         $iframeContainer.innerHTML = ''
