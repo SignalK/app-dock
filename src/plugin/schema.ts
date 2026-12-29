@@ -63,6 +63,16 @@ export const ConfigSchema = Type.Object(
       })
     ),
 
+    fullscreenShortcut: Type.Optional(
+      Type.Boolean({
+        title: 'Fullscreen keyboard shortcut',
+        description:
+          'Ctrl+Shift+F toggles fullscreen like the dock button, also while an app has the focus. ' +
+          'A kiosk can send it at boot (xdotool key ctrl+shift+f) to start in fullscreen.',
+        default: false
+      })
+    ),
+
     showExitButton: Type.Optional(
       Type.Boolean({
         title: 'Show exit button',

@@ -20,6 +20,7 @@ interface DockConfig {
   magnificationScale: number
   showNightModeButton: boolean
   showFullscreenButton: boolean
+  fullscreenShortcut: boolean
   showExitButton: boolean
   tourDismissed?: boolean
   lockTour?: boolean
@@ -97,6 +98,7 @@ function isFiniteNumber(v: unknown): v is number {
     magnificationScale: 1.7,
     showNightModeButton: true,
     showFullscreenButton: false,
+    fullscreenShortcut: false,
     showExitButton: false,
     apps: []
   }
@@ -299,8 +301,37 @@ function isFiniteNumber(v: unknown): v is number {
     }
   }
 
-  function updateFullscreenIcon() {
-    const icon = document.querySelector('.dock-item-fullscreen .dock-icon')
+  // A browser started full screen (--kiosk, --start-fullscreen, F11) fills the
+  // screen without a fullscreen element, and a page cannot leave that mode.
+  function browserFullscreen() {
+    return !isFullscreen() && window.innerWidth === screen.width && window.innerHeight === screen.height
+  }
+
+  // Ctrl+Shift+F, sent by a person or by a kiosk's xdotool at boot: a key press
+  // counts as a user activation, so it can enter full screen with no tap.
+  function attachFullscreenShortcut(doc: Document) {
+    doc.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.code !== 'KeyF' || !e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey || e.repeat) return
+        e.preventDefault()
+        toggleFullscreen()
+      },
+      { capture: true }
+    )
+  }
+
+  function updateFullscreenButton() {
+    const $item = document.querySelector<HTMLElement>('.dock-item-fullscreen')
+    if (!$item) return
+    const display = browserFullscreen() ? 'none' : ''
+    $item.style.display = display
+    // The separator after it belongs to it alone when no night mode button is before it.
+    const $next = $item.nextElementSibling
+    if (!$item.previousElementSibling && $next instanceof HTMLElement && $next.classList.contains('dock-separator')) {
+      $next.style.display = display
+    }
+    const icon = $item.querySelector('.dock-icon')
     if (!icon) return
     icon.innerHTML = ICONS[isFullscreen() ? 'exitFullscreen' : 'fullscreen']
     const label = document.querySelector('.dock-item-fullscreen .dock-label')
@@ -511,7 +542,7 @@ function isFiniteNumber(v: unknown): v is number {
     }
 
     if (cfg.showNightModeButton) updateNightModeIcon()
-    if (cfg.showFullscreenButton && fullscreenSupported()) updateFullscreenIcon()
+    if (cfg.showFullscreenButton && fullscreenSupported()) updateFullscreenButton()
     fitDock()
   }
 
@@ -1062,6 +1093,7 @@ function isFiniteNumber(v: unknown): v is number {
       if (!doc || attachedDocs.has(doc)) return
       attachedDocs.add(doc)
       attachTapListener(doc, frame)
+      if (cfg.fullscreenShortcut) attachFullscreenShortcut(doc)
       scanAndObserveDoc(doc)
     }
     frame.addEventListener('load', wire)
@@ -1220,6 +1252,7 @@ function isFiniteNumber(v: unknown): v is number {
   $dockHandle.addEventListener('click', triggerDock)
 
   attachTapListener(document, null)
+  if (cfg.fullscreenShortcut) attachFullscreenShortcut(document)
   attachedDocs.add(document)
   scanAndObserveDoc(document)
 
@@ -1232,7 +1265,8 @@ function isFiniteNumber(v: unknown): v is number {
   }
 
   if (cfg.showFullscreenButton && fullscreenSupported()) {
-    document.addEventListener('fullscreenchange', updateFullscreenIcon)
+    document.addEventListener('fullscreenchange', updateFullscreenButton)
+    window.addEventListener('resize', updateFullscreenButton)
   }
 
   // Changes to any of these require a full rebuild (dock classes, magnification
@@ -1245,6 +1279,7 @@ function isFiniteNumber(v: unknown): v is number {
     'magnificationScale',
     'showNightModeButton',
     'showFullscreenButton',
+    'fullscreenShortcut',
     'showExitButton'
   ]
 
