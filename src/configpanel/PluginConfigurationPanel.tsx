@@ -243,6 +243,7 @@ export default function PluginConfigurationPanel({ configuration, save }: PanelP
   const [magnificationScale, setMagnificationScale] = useState(cfg.magnificationScale || 1.7)
   const [showNightModeButton, setShowNightModeButton] = useState(cfg.showNightModeButton || false)
   const [showFullscreenButton, setShowFullscreenButton] = useState(cfg.showFullscreenButton || false)
+  const [fullscreenShortcut, setFullscreenShortcut] = useState(cfg.fullscreenShortcut || false)
   const [showExitButton, setShowExitButton] = useState(cfg.showExitButton || false)
   // Set from the welcome tour, not this panel; a save passes it through.
   const tourDismissed = cfg.tourDismissed || false
@@ -279,6 +280,7 @@ export default function PluginConfigurationPanel({ configuration, save }: PanelP
       magnificationScale,
       showNightModeButton,
       showFullscreenButton,
+      fullscreenShortcut,
       showExitButton,
       tourDismissed,
       lockTour,
@@ -292,6 +294,7 @@ export default function PluginConfigurationPanel({ configuration, save }: PanelP
       magnificationScale,
       showNightModeButton,
       showFullscreenButton,
+      fullscreenShortcut,
       showExitButton,
       tourDismissed,
       lockTour
@@ -464,6 +467,13 @@ export default function PluginConfigurationPanel({ configuration, save }: PanelP
         checked={showFullscreenButton}
         onChange={setShowFullscreenButton}
         hint="Toggles browser fullscreen. Hidden on devices without Fullscreen API support (e.g. iPadOS Safari)."
+      />
+
+      <CheckboxField
+        label="Fullscreen keyboard shortcut"
+        checked={fullscreenShortcut}
+        onChange={setFullscreenShortcut}
+        hint="Ctrl+Shift+F toggles fullscreen, also inside an app. A kiosk can send it at boot with xdotool."
       />
 
       <CheckboxField

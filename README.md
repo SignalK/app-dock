@@ -14,7 +14,7 @@ A macOS-style app dock for switching between Signal K webapps on touch screens.
 - **Autostart** -- optionally load a default app immediately on open
 - **Keep apps running** in the background, or reload each app every time you open it
 - **Night/day mode toggle** -- optional sun/moon button that switches every app that follows Signal K's day/night mode
-- **Fullscreen toggle** -- optional button that hides the browser's address bar and tabs; not shown where the browser can't do it (notably Safari on iPad -- use Add to Home Screen there)
+- **Fullscreen toggle** -- optional button that hides the browser's address bar and tabs; not shown where the browser can't do it (notably Safari on iPad -- use Add to Home Screen there). An optional Ctrl+Shift+F shortcut does the same, also while an app has the focus, so a kiosk can go full screen at boot with `xdotool key ctrl+shift+f` and leave it again from the dock
 - **Installable as an app** -- add the dock to the home screen of an iPad, phone or computer and open it like any other app, without the browser around it. Works over plain HTTP
 - **Active dot indicator**, label tooltip, haptic feedback
 - **Setup in the admin UI** with webapp discovery, drag-to-reorder, and live preview
@@ -78,7 +78,8 @@ Open **Plugin Config > App Dock** in the admin UI. The embedded configurator pro
 | `magnification`        | `true`    | Enable macOS-style magnification effect                                                        |
 | `magnificationScale`   | `1.7`     | Max icon scale (1.0-2.5)                                                                       |
 | `showNightModeButton`  | `true`    | Show sun/moon button in dock; PUT-writes `environment.mode`                                    |
-| `showFullscreenButton` | `false`   | Show fullscreen toggle in dock; hidden automatically where the Fullscreen API is unavailable   |
+| `showFullscreenButton` | `false`   | Show fullscreen toggle in dock; hidden without the Fullscreen API or in browser full screen    |
+| `fullscreenShortcut`   | `false`   | Ctrl+Shift+F toggles fullscreen like the button, also while an app has the focus               |
 | `showExitButton`       | `false`   | Show X button that returns to the Signal K admin UI                                            |
 
 In either `iframeMode`, the server's admin UI (an app whose URL is under `/admin/`, such as the More tile) opens fresh every time, at the URL its tile points to. A webapp or page opened from inside the admin UI does not come back the next time More is tapped.

@@ -185,6 +185,13 @@ describe('schema', () => {
     assert.equal(prop.default, false)
   })
 
+  it('defines fullscreenShortcut with default false', () => {
+    const plugin = pluginFactory(createMockApp())
+    const prop = plugin.schema.properties.fullscreenShortcut
+    assert.equal(prop.type, 'boolean')
+    assert.equal(prop.default, false)
+  })
+
   it('defines tourDismissed with default false', () => {
     const plugin = pluginFactory(createMockApp())
     const prop = plugin.schema.properties.tourDismissed
