@@ -319,7 +319,12 @@ function isFiniteNumber(v: unknown): v is number {
   // ─── Magnification constants ─────────────────────────────────────────────────
   const MAG_ENABLED = cfg.magnification !== false
   const MAG_SCALE = Math.max(1, Math.min(cfg.magnificationScale || 1.7, 2.5))
-  const MAG_RADIUS = cfg.iconSize * 3.5
+  const MAG_RADIUS_ICONS = 3.5
+
+  // cfg.iconSize is the largest icon size: fitDock() picks the size the dock
+  // is drawn at, so that it fits on the screen.
+  let iconSize = cfg.iconSize
+  let magnifies = MAG_ENABLED
 
   // ─── Welcome screen ──────────────────────────────────────────────────────────
   function setIdleHint() {
@@ -374,7 +379,7 @@ function isFiniteNumber(v: unknown): v is number {
 
   // ─── Utility item builder ─────────────────────────────────────────────────────
   function createUtilityItem(className: string, icon: IconName, label: string, onClick: () => void) {
-    const sz = cfg.iconSize
+    const sz = iconSize
     const radius = Math.round(sz * 0.25) + 'px'
     const lblCls = labelClass()
 
@@ -423,7 +428,7 @@ function isFiniteNumber(v: unknown): v is number {
   // ─── Build dock items ─────────────────────────────────────────────────────────
   function buildDock() {
     $dockInner.innerHTML = ''
-    const sz = cfg.iconSize
+    const sz = iconSize
     const radius = Math.round(sz * 0.25) + 'px'
     const lblCls = labelClass()
 
@@ -507,12 +512,18 @@ function isFiniteNumber(v: unknown): v is number {
 
     if (cfg.showNightModeButton) updateNightModeIcon()
     if (cfg.showFullscreenButton && fullscreenSupported()) updateFullscreenIcon()
+    fitDock()
   }
 
   // ─── Magnification ───────────────────────────────────────────────────────────
   let magRafPending = false
   let magScrubbed = false
   let magTouchStartAxis = 0
+
+  function magnifiedScale(dist: number): number {
+    const ratio = Math.min(dist / (iconSize * MAG_RADIUS_ICONS), 1)
+    return 1 + (MAG_SCALE - 1) * (1 - ratio * ratio)
+  }
 
   function applyMagnification(pointerPos: Point) {
     const items = $dockInner.querySelectorAll<HTMLElement>('.dock-item')
@@ -532,9 +543,7 @@ function isFiniteNumber(v: unknown): v is number {
         closestIdx = i
       }
 
-      const ratio = Math.min(dist / MAG_RADIUS, 1)
-      const scale = 1 + (MAG_SCALE - 1) * (1 - ratio * ratio)
-      const newSize = Math.round(cfg.iconSize * scale)
+      const newSize = Math.round(iconSize * magnifiedScale(dist))
 
       icon.classList.remove('settling')
       icon.style.width = newSize + 'px'
@@ -555,7 +564,7 @@ function isFiniteNumber(v: unknown): v is number {
 
   function resetMagnification() {
     const items = $dockInner.querySelectorAll<HTMLElement>('.dock-item')
-    const sz = cfg.iconSize
+    const sz = iconSize
 
     items.forEach((item) => {
       const icon = item.querySelector<HTMLElement>('.dock-icon')
@@ -573,9 +582,76 @@ function isFiniteNumber(v: unknown): v is number {
     })
   }
 
+  // ─── Fit the dock to the screen ──────────────────────────────────────────────
+  // The icons shrink until the dock, magnified icons included, fits between
+  // the screen edges. Below a finger's width magnification goes, and then the
+  // dock scrolls along its length instead.
+  const MIN_ICON_SIZE = 44
+  const DOCK_EDGE_MARGIN = 16
+
+  // The dock's length at this icon size, with the pointer over whichever icon
+  // magnifies it most. Distances come from the unmagnified layout, which gives
+  // at least the growth of any frame applyMagnification() draws.
+  function dockLength(size: number): number {
+    iconSize = size
+    resetMagnification()
+    const length = isVertical ? $dockInner.offsetHeight : $dockInner.offsetWidth
+    if (!magnifies) return length
+    const centers = Array.from($dockInner.querySelectorAll<HTMLElement>('.dock-item'), (item) =>
+      isVertical ? item.offsetTop + item.offsetHeight / 2 : item.offsetLeft + item.offsetWidth / 2
+    )
+    let growth = 0
+    for (const pointer of centers) {
+      const g = centers.reduce((sum, c) => sum + Math.round(size * magnifiedScale(Math.abs(c - pointer))) - size, 0)
+      growth = Math.max(growth, g)
+    }
+    return length + growth
+  }
+
+  function largestFittingSize(room: number): number {
+    const full = dockLength(cfg.iconSize)
+    if (full <= room) return cfg.iconSize
+    // Only the icons change with the size, so the length is linear in it.
+    const half = dockLength(cfg.iconSize / 2)
+    const perPx = (full - half) / (cfg.iconSize / 2)
+    let size = Math.floor(cfg.iconSize - (full - room) / perPx)
+    while (size > 0 && dockLength(size) > room) size--
+    return size
+  }
+
+  function fitDock() {
+    const room = (isVertical ? window.innerHeight : window.innerWidth) - 2 * DOCK_EDGE_MARGIN
+    const smallest = Math.min(cfg.iconSize, MIN_ICON_SIZE)
+    $dockInner.classList.add('measuring')
+    $dockInner.classList.remove('scrolls')
+    magnifies = MAG_ENABLED
+    let size = largestFittingSize(room)
+    if (size < smallest && magnifies) {
+      magnifies = false
+      size = largestFittingSize(room)
+    }
+    if (size < smallest) {
+      size = smallest
+      $dockInner.classList.add('scrolls')
+    }
+    iconSize = size
+    resetMagnification()
+    $dockInner.classList.remove('measuring')
+  }
+
+  let fitPending = false
+  window.addEventListener('resize', () => {
+    if (fitPending) return
+    fitPending = true
+    requestAnimationFrame(() => {
+      fitPending = false
+      fitDock()
+    })
+  })
+
   if (MAG_ENABLED) {
     $dockInner.addEventListener('mousemove', (e) => {
-      if (magRafPending) return
+      if (!magnifies || magRafPending) return
       magRafPending = true
       const pos = { x: e.clientX, y: e.clientY }
       requestAnimationFrame(() => {
@@ -607,7 +683,7 @@ function isFiniteNumber(v: unknown): v is number {
         if (Math.abs(current - magTouchStartAxis) > 10) {
           magScrubbed = true
         }
-        if (magRafPending) return
+        if (!magnifies || magRafPending) return
         magRafPending = true
         const pos = { x: t.clientX, y: t.clientY }
         requestAnimationFrame(() => {

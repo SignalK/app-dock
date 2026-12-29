@@ -8,6 +8,7 @@ A macOS-style app dock for switching between Signal K webapps on touch screens.
 
 - **Magnifying icons** -- icons grow as your finger moves along the dock, like the macOS dock
 - **Frosted glass pill** with spring bounce animation, positioned on any screen edge
+- **Fits any screen** -- on a narrow screen the icons shrink until the dock fits; when they would get too small to tap, magnification turns off, and with still more apps you swipe along the dock
 - **Lazy loading** -- apps load only when first tapped (important for Raspberry Pi and low-power devices)
 - **Double-tap anywhere** to reveal the dock -- works on touch and mouse. Single taps and clicks pass through to the underlying webapp unchanged, so interactive elements (e.g. KIP's corner widgets) keep working. Double-tap also works when one webapp shows another inside it (e.g. KIP's split view with Freeboard-SK).
 - **Autostart** -- optionally load a default app immediately on open
@@ -73,7 +74,7 @@ Open **Plugin Config > App Dock** in the admin UI. The embedded configurator pro
 | ---------------------- | --------- | ---------------------------------------------------------------------------------------------- |
 | `position`             | `bottom`  | Dock edge: `bottom`, `top`, `left`, `right`                                                    |
 | `iframeMode`           | `destroy` | `destroy` reloads an app each time it opens; `keep-alive` keeps hidden apps loaded and running |
-| `iconSize`             | `56`      | Base icon size in px                                                                           |
+| `iconSize`             | `56`      | Largest icon size in px; smaller screens shrink the icons so the dock fits                     |
 | `magnification`        | `true`    | Enable macOS-style magnification effect                                                        |
 | `magnificationScale`   | `1.7`     | Max icon scale (1.0-2.5)                                                                       |
 | `showNightModeButton`  | `true`    | Show sun/moon button in dock; PUT-writes `environment.mode`                                    |
