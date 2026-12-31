@@ -32,6 +32,10 @@ configs (`npm run typecheck:config`, the first step of `npm run build`).
 - **The default app list lives in three places.** `DEFAULT_APPS` in `src/plugin/index.ts`, `NO_ADMIN_DEFAULTS` in
   `src/dock/dock.ts` (served to visitors the plugin's `/settings` refuses), and the welcome-tour text in
   `src/dock/index.html`. Change them together.
+- **A default app that is not installed stays off the dock.** `dock.ts` asks for each app of the built-in list with a
+  `HEAD` request when the page loads and hides those that answer 404. The plugin cannot do it: signalk-server hands
+  plugins a copy of its `app` made before `app.webapps` exists, so the list is empty there. Only the defaults are
+  checked, and only once per page load.
 - **`savePluginOptions` replaces the whole saved configuration.** Build every save from a complete configuration
   (`running ? pluginSettings : savedSettings()`), never from a partial object.
 - **Routes must work while the plugin is stopped.** signalk-server registers the router of every loaded plugin, enabled
