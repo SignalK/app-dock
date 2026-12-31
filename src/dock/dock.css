@@ -39,6 +39,13 @@ body {
   display: block;
 }
 
+/* A page that sets no background relies on the browser's white, but a frame
+   shows the dock's black through it. Only a loaded page gets the white, so
+   that a dark app does not flash while it loads at night. */
+#iframe-container iframe.loaded {
+  background: #fff;
+}
+
 /* ─── Welcome screen ───────────────────────────────────────────────────────── */
 #idle-hint {
   position: fixed;
