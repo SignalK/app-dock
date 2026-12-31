@@ -809,6 +809,7 @@ function isFiniteNumber(v: unknown): v is number {
   // refuses access to its location, so it starts over at the app's URL.
   function reloadFrame($frame: HTMLIFrameElement, app: DockApp) {
     showLoading(app.label)
+    $frame.classList.remove('loaded')
     $frame.addEventListener('load', hideLoading, { once: true })
     try {
       $frame.contentWindow?.location.reload()
@@ -946,6 +947,7 @@ function isFiniteNumber(v: unknown): v is number {
 
       $frame.addEventListener('load', hideLoading, { once: true })
       $frame.addEventListener('load', syncAddress)
+      $frame.addEventListener('load', () => $frame.classList.add('loaded'))
 
       $iframeContainer.appendChild($frame)
       $frame.src = url ?? app.url
