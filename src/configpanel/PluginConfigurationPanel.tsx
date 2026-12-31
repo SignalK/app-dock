@@ -149,23 +149,23 @@ function IconPreview({ icon, label, color, size }: IconPreviewProps) {
     ...(color ? { background: color } : {})
   }
   const iconVal = icon || ''
-  if (iconVal.startsWith('/') || iconVal.startsWith('http')) {
+  // The icon that failed, not just that one did: a reordered or removed app
+  // can leave this component showing another app's icon.
+  const [failedIcon, setFailedIcon] = useState('')
+  const isImage = iconVal.startsWith('/') || iconVal.startsWith('http')
+  if (isImage && iconVal !== failedIcon) {
     return (
       <div style={style}>
         <img
           src={iconVal}
           alt={label}
           style={{ ...S.iconImg, padding: sz * 0.12 }}
-          onError={(e) => {
-            const img = e.currentTarget
-            img.style.display = 'none'
-            if (img.parentElement) img.parentElement.textContent = (label || '??').slice(0, 2).toUpperCase()
-          }}
+          onError={() => setFailedIcon(iconVal)}
         />
       </div>
     )
   }
-  return <div style={style}>{iconVal || (label || '??').slice(0, 2).toUpperCase()}</div>
+  return <div style={style}>{(isImage ? '' : iconVal) || (label || '??').slice(0, 2).toUpperCase()}</div>
 }
 
 interface FieldProps<T> {
