@@ -21,7 +21,7 @@ A macOS-style app dock for switching between Signal K webapps on touch screens.
 
 ## Installation
 
-In the Signal K admin UI, open **Appstore**, find **App Dock** and install it. Restart the server when asked. It comes with a starting set of apps, which you can change in **Plugin Config > App Dock**.
+In the Signal K admin UI, open **Appstore**, find **App Dock** and install it. Restart the server when asked. It comes with a starting set of apps (Freeboard-SK, Skip if it is installed, and More), which you can change in **Plugin Config > App Dock**.
 
 Open the dock at `http://your-sk-server:3000/@signalk/app-dock/`, or from the admin UI's **Webapps** page.
 

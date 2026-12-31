@@ -139,6 +139,27 @@ function isFiniteNumber(v: unknown): v is number {
     ]
   }
 
+  // The default apps this server does not have: their tiles would open a 404,
+  // so they stay off the dock. The plugin cannot leave them out itself, since
+  // signalk-server hands it no list of webapps. Asked once per page load, while
+  // the webapps are mounted (this page is one of them): asking again during a
+  // server restart could take an installed app for a missing one.
+  const missingDefaults = new Set<string>()
+  const missingDefaultsKnown = Promise.all(
+    (NO_ADMIN_DEFAULTS.apps ?? []).map(async ({ url }) => {
+      try {
+        const res = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(3000) })
+        if (res.status === 404) missingDefaults.add(url)
+      } catch {
+        // no answer says nothing about the app
+      }
+    })
+  )
+
+  function withoutMissingDefaults(apps: DockApp[]): DockApp[] {
+    return apps.filter((a) => !missingDefaults.has(a.url))
+  }
+
   // ─── Detect access level ────────────────────────────────────────────────────
   // /skServer/loginStatus is public. Only an admin can read the plugin's
   // /config (signalk-server keeps it admin-only), so every other visitor has
@@ -212,6 +233,9 @@ function isFiniteNumber(v: unknown): v is number {
       console.warn('[Dock] Could not load config, using defaults.', e)
     }
   }
+
+  await missingDefaultsKnown
+  if (Array.isArray(cfg.apps)) cfg.apps = withoutMissingDefaults(cfg.apps)
 
   if (!Array.isArray(cfg.apps) || cfg.apps.length === 0) {
     console.warn('[Dock] No apps configured — open Plugin Config to add webapps.')
@@ -1306,6 +1330,7 @@ function isFiniteNumber(v: unknown): v is number {
           }
         }
       }
+      next = { ...next, apps: withoutMissingDefaults(next.apps) }
       const structuralChanged = STRUCTURAL_KEYS.some((k) => prev[k] !== next[k])
       if (structuralChanged) {
         window.location.reload()
